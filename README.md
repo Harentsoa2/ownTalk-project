@@ -1,252 +1,252 @@
 # ownTalkAI
 
-ownTalkAI est une application web de conversations vidéo assistées par IA. Elle permet de créer des agents IA personnalisés, de lancer des sessions vidéo, de générer des résumés, de consulter les transcriptions et de gérer l'accès premium.
+ownTalkAI is an AI-assisted video conversation workspace. It lets users create custom AI agents, run live video sessions, generate summaries, browse transcripts, replay recordings, and manage premium access.
 
-## Fonctionnalités
+## Features
 
-- Landing page publique accessible avec ou sans connexion.
-- Authentification par email/mot de passe, Google et GitHub avec Better Auth.
-- Dashboard protégé pour gérer les sessions, les agents et l'abonnement.
-- Création, modification, suppression, recherche et pagination des agents IA.
-- Création, modification, suppression, recherche et filtrage des sessions.
-- Sessions vidéo en temps réel avec Stream Video.
-- Agent IA capable de rejoindre une session et d'assister les participants.
-- Statuts de session : upcoming, active, processing, completed, cancelled.
-- Résumé automatique après une session terminée.
-- Transcription consultable avec recherche et surlignage.
-- Lecture d'enregistrement vidéo quand une recording URL est disponible.
-- Chat post-session pour poser des questions à l'IA sur le résumé.
-- Limites gratuites sur les agents et les sessions.
-- Gestion des plans premium et du portail client avec Polar.
-- Webhooks Stream pour mettre à jour les statuts et déclencher les traitements.
-- Jobs Inngest pour les traitements asynchrones.
-- Interface responsive avec un thème visuel rouge ownTalkAI.
+- Public landing page available to signed-in and signed-out users.
+- Email/password, Google, and GitHub authentication with Better Auth.
+- Protected dashboard for sessions, agents, and billing.
+- Create, update, delete, search, and paginate AI agents.
+- Create, update, delete, search, filter, and paginate sessions.
+- Real-time video sessions with Stream Video.
+- AI agent support during live sessions.
+- Session statuses: upcoming, active, processing, completed, cancelled.
+- Automatic summary after a completed session.
+- Searchable transcript with highlighted matches.
+- Recording playback when a recording URL is available.
+- Post-session AI chat based on the session summary.
+- Free usage limits for agents and sessions.
+- Premium plan management and customer portal with Polar.
+- Stream webhooks for session status updates and post-call processing.
+- Inngest jobs for async background workflows.
+- Responsive red themed ownTalkAI interface.
 
-## Architecture Du Projet
+## Architecture
 
-### Schema Global
+### Global Architecture Diagram
 
 ```mermaid
 flowchart TD
-  U[Utilisateur] --> LP[Landing page publique /]
-  LP --> AUTH[Auth: sign-in / sign-up]
-  AUTH --> BA[Better Auth]
-  BA --> DASH[Dashboard protege]
+  U["User"] --> LP["Public landing page"]
+  LP --> AUTH["Sign in / Sign up"]
+  AUTH --> BA["Better Auth"]
+  BA --> DASH["Protected dashboard"]
 
-  DASH --> AG[Module Agents]
-  DASH --> ME[Module Sessions]
-  DASH --> PR[Module Premium]
+  DASH --> AG["Agents module"]
+  DASH --> ME["Sessions module"]
+  DASH --> PR["Premium module"]
 
-  AG --> TRPC[tRPC API]
+  AG --> TRPC["tRPC API"]
   ME --> TRPC
   PR --> TRPC
 
-  TRPC --> DB[(Neon PostgreSQL)]
-  TRPC --> POLAR[Polar Billing]
-  TRPC --> STREAM[Stream Video / Chat]
+  TRPC --> DB["Neon PostgreSQL"]
+  TRPC --> POLAR["Polar billing"]
+  TRPC --> STREAM["Stream Video and Chat"]
 
-  ME --> CALL[Page Call /call/[meetingId]]
+  ME --> CALL["Call page /call/:meetingId"]
   CALL --> STREAM
-  CALL --> AI[Agent IA temps reel]
-  AI --> OPENAI[OpenAI]
+  CALL --> AI["Realtime AI agent"]
+  AI --> OPENAI["OpenAI"]
 
-  STREAM --> WEBHOOK[API Webhook]
+  STREAM --> WEBHOOK["Webhook API"]
   WEBHOOK --> DB
-  WEBHOOK --> INNGEST[Inngest Jobs]
+  WEBHOOK --> INNGEST["Inngest jobs"]
   INNGEST --> DB
   INNGEST --> OPENAI
 ```
 
-### Schema Des Modules
+### Module Diagram
 
 ```mermaid
 flowchart LR
-  APP[src/app] --> HOME[home]
-  APP --> AUTH[auth]
-  APP --> DASH[dashboard]
-  APP --> API[api]
-  APP --> CALL[call]
+  APP["src/app"] --> HOME_ROUTE["Landing route"]
+  APP --> AUTH_ROUTES["Auth routes"]
+  APP --> DASH_ROUTES["Dashboard routes"]
+  APP --> API_ROUTES["API routes"]
+  APP --> CALL_ROUTE["Call route"]
 
-  MODULES[src/modules] --> MHOME[home]
-  MODULES --> MAUTH[auth]
-  MODULES --> MDASH[dashboard]
-  MODULES --> MAGENTS[agents]
-  MODULES --> MMEET[meetings]
-  MODULES --> MCALL[call]
-  MODULES --> MPREMIUM[premium]
+  MODULES["src/modules"] --> HOME["home"]
+  MODULES --> AUTH_MODULE["auth"]
+  MODULES --> DASH_MODULE["dashboard"]
+  MODULES --> AGENTS["agents"]
+  MODULES --> MEETINGS["meetings"]
+  MODULES --> CALL_MODULE["call"]
+  MODULES --> PREMIUM["premium"]
 
-  SHARED[shared] --> UI[components/ui]
-  SHARED --> DB[db]
-  SHARED --> LIB[lib]
-  SHARED --> TRPC[trpc]
-  SHARED --> JOBS[inngest]
+  SHARED["Shared layer"] --> UI["components/ui"]
+  SHARED --> DB_LAYER["db"]
+  SHARED --> LIB["lib"]
+  SHARED --> TRPC_LAYER["trpc"]
+  SHARED --> JOBS["inngest"]
 ```
 
-### Schema Du Flux Session
+### Session Flow Diagram
 
 ```mermaid
 sequenceDiagram
-  participant User as Utilisateur
+  participant User
   participant App as Next.js App
   participant TRPC as tRPC
   participant DB as Database
   participant Stream as Stream Video
-  participant AI as Agent IA
-  participant Inngest as Inngest
+  participant AI as AI Agent
+  participant Inngest
 
-  User->>App: Cree une session
+  User->>App: Create a session
   App->>TRPC: meetings.create
-  TRPC->>DB: Enregistre la session
-  TRPC->>Stream: Cree l'appel video
-  User->>App: Rejoint /call/[meetingId]
-  App->>Stream: Connexion a l'appel
-  App->>AI: Demarre l'agent IA
-  Stream-->>App: Session active
-  Stream->>App: Webhook fin d'appel
-  App->>DB: Statut processing
-  App->>Inngest: Traitement resume/transcript
-  Inngest->>DB: Sauvegarde resume et donnees finales
-  User->>App: Consulte resume, transcript, recording et chat IA
+  TRPC->>DB: Save session
+  TRPC->>Stream: Create video call
+  User->>App: Join call route
+  App->>Stream: Connect to the call
+  App->>AI: Start AI agent
+  Stream-->>App: Session is active
+  Stream->>App: End-of-call webhook
+  App->>DB: Set status to processing
+  App->>Inngest: Start summary and transcript workflow
+  Inngest->>DB: Save final session data
+  User->>App: Read summary, transcript, recording, and AI chat
 ```
 
-### Arborescence
+## Project Structure
 
 ```txt
 src/
   app/
-    page.tsx                     Landing page publique
-    layout.tsx                   Layout racine, providers globaux
-    globals.css                  Theme Tailwind/shadcn et couleurs ownTalkAI
-    (auth)/                      Pages de connexion et inscription
-    (dashboard)/                 Routes protegees du dashboard
+    page.tsx                     Public landing page
+    layout.tsx                   Root layout and global providers
+    globals.css                  Tailwind/shadcn theme and ownTalkAI colors
+    (auth)/                      Sign-in and sign-up pages
+    (dashboard)/                 Protected dashboard routes
     api/
-      auth/[...all]/             API Better Auth
-      trpc/[trpc]/               Endpoint tRPC
-      webhook/                   Webhooks Stream Video et Stream Chat
-      inngest/                   Endpoint Inngest
-    call/[meetingId]/            Page d'appel video
+      auth/[...all]/             Better Auth API
+      trpc/[trpc]/               tRPC endpoint
+      webhook/                   Stream Video and Stream Chat webhooks
+      inngest/                   Inngest endpoint
+    call/[meetingId]/            Video call page
 
   modules/
-    home/                        Landing page
-    auth/                        UI sign-in / sign-up
-    dashboard/                   Sidebar, navbar, recherche globale, user menu
-    agents/                      CRUD agents, filtres, schemas, procedures tRPC
-    meetings/                    CRUD sessions, appels, resume, transcript, chat
-    call/                        Lobby, connexion Stream, appel actif, fin d'appel
-    premium/                     Plans, limites gratuites, checkout, portail client
+    home/                        Landing page UI
+    auth/                        Sign-in and sign-up UI
+    dashboard/                   Sidebar, navbar, command search, user menu
+    agents/                      Agent CRUD, filters, schemas, tRPC procedures
+    meetings/                    Session CRUD, call states, summary, transcript, chat
+    call/                        Lobby, Stream connection, active call, ended call
+    premium/                     Plans, free limits, checkout, customer portal
 
   components/
-    ui/                          Composants shadcn/ui reutilisables
-    data-table.tsx               Table generique TanStack
-    data-pagination.tsx          Pagination generique
-    empty-state.tsx              Etat vide
-    error-state.tsx              Etat erreur
-    loading-state.tsx            Etat chargement
+    ui/                          Reusable shadcn/ui components
+    data-table.tsx               Generic TanStack table
+    data-pagination.tsx          Generic pagination
+    empty-state.tsx              Empty state
+    error-state.tsx              Error state
+    loading-state.tsx            Loading state
 
   db/
-    schema.ts                    Schema Drizzle
-    index.ts                     Connexion base de donnees
+    schema.ts                    Drizzle schema
+    index.ts                     Database connection
 
   lib/
-    auth.ts                      Configuration Better Auth
-    auth-client.ts               Client Better Auth
-    stream-video.ts              Configuration Stream Video
-    stream-chat.ts               Configuration Stream Chat
-    meeting-agent.ts             Connexion agent IA aux sessions
-    polar.ts / polar-api.ts      Integration Polar
-    avatar.tsx                   Generation d'avatars
-    utils.ts                     Helpers partages
+    auth.ts                      Better Auth configuration
+    auth-client.ts               Better Auth client
+    stream-video.ts              Stream Video configuration
+    stream-chat.ts               Stream Chat configuration
+    meeting-agent.ts             AI agent connection for sessions
+    polar.ts / polar-api.ts      Polar integration
+    avatar.tsx                   Avatar generation
+    utils.ts                     Shared helpers
 
   trpc/
-    init.ts                      Initialisation tRPC et middlewares
-    routers/_app.ts              Routeur principal
-    client.tsx                   Provider client tRPC
-    server.tsx                   Helpers tRPC serveur
+    init.ts                      tRPC initialization and middleware
+    routers/_app.ts              Main tRPC router
+    client.tsx                   Client-side tRPC provider
+    server.tsx                   Server-side tRPC helpers
 
   inngest/
-    client.ts                    Client Inngest
-    functions.ts                 Fonctions background
+    client.ts                    Inngest client
+    functions.ts                 Background functions
 
 public/
-  logo.svg                       Logo ownTalkAI
-  *.svg                          Illustrations d'etats
+  logo.svg                       ownTalkAI logo
+  *.svg                          State illustrations
 ```
 
-## Flux Principal De L'Application
+## Main Application Flow
 
-1. L'utilisateur arrive sur la landing page `/`.
-2. Il se connecte ou cree un compte via `/sign-in` ou `/sign-up`.
-3. Le dashboard charge les agents, sessions et informations d'abonnement via tRPC.
-4. L'utilisateur cree un agent IA avec des instructions personnalisees.
-5. L'utilisateur cree une session et l'associe a un agent.
-6. La session ouvre un appel Stream Video via `/call/[meetingId]`.
-7. L'agent IA peut rejoindre l'appel et assister la conversation.
-8. Les webhooks Stream mettent a jour le statut de la session.
-9. Une fois terminee, la session passe en traitement puis affiche resume, transcription, enregistrement et chat IA.
-10. Les limites gratuites et plans premium sont controles par les procedures tRPC et Polar.
+1. The user lands on `/`.
+2. The user signs in or creates an account through `/sign-in` or `/sign-up`.
+3. The dashboard loads agents, sessions, and subscription data through tRPC.
+4. The user creates an AI agent with custom instructions.
+5. The user creates a session and assigns an agent to it.
+6. The session opens a Stream Video call through `/call/[meetingId]`.
+7. The AI agent can join the call and assist the conversation.
+8. Stream webhooks update the session status.
+9. When the session ends, the app processes the summary, transcript, recording, and AI chat.
+10. Free limits and premium plans are enforced through tRPC procedures and Polar.
 
-## Stack Technique
+## Tech Stack
 
-- Next.js 15 avec App Router
+- Next.js 15 with App Router
 - React 19
 - TypeScript
 - Tailwind CSS v4
-- shadcn/ui et Radix UI
-- tRPC avec TanStack Query
+- shadcn/ui and Radix UI
+- tRPC with TanStack Query
 - Drizzle ORM
 - Neon Database / PostgreSQL
 - Better Auth
-- Stream Video et Stream Chat
-- OpenAI / agent IA temps reel
+- Stream Video and Stream Chat
+- OpenAI / realtime AI agent
 - Inngest
 - Polar
 - Zod
 - React Hook Form
 
-## Routes Principales
+## Main Routes
 
-- `/` : landing page publique
-- `/sign-in` : connexion
-- `/sign-up` : inscription
-- `/meetings` : liste des sessions
-- `/meetings/[meetingId]` : detail d'une session
-- `/agents` : liste des agents IA
-- `/agents/[agentId]` : detail d'un agent IA
-- `/call/[meetingId]` : appel video
-- `/upgrade` : plans premium
+- `/` - public landing page
+- `/sign-in` - sign in
+- `/sign-up` - sign up
+- `/meetings` - sessions list
+- `/meetings/[meetingId]` - session detail
+- `/agents` - AI agents list
+- `/agents/[agentId]` - AI agent detail
+- `/call/[meetingId]` - video call
+- `/upgrade` - premium plans
 
-## Commandes De Développement
+## Development Commands
 
 ```bash
 npm install --legacy-peer-deps
 npm run dev
 ```
 
-## Commandes Utiles
+## Useful Commands
 
 ```bash
-# Build production
+# Production build
 npm run build
 
-# Start production
+# Production server
 npm run start
 
-# Base de donnees
+# Database
 npm run db:push
 npm run db:studio
 
-# Inngest local
+# Local Inngest
 npm run dev:inngest
 
-# Webhooks Stream via ngrok
+# Stream webhooks through ngrok
 npm run dev:webhook
 ```
 
-## Variables D'Environnement
+## Environment Variables
 
-Le projet utilise un fichier `.env` pour configurer les services externes :
+The project uses a `.env` file for external services:
 
-- Base de donnees Neon / PostgreSQL
+- Neon / PostgreSQL database
 - Better Auth
 - Google OAuth
 - GitHub OAuth
@@ -254,12 +254,12 @@ Le projet utilise un fichier `.env` pour configurer les services externes :
 - Stream Chat
 - OpenAI
 - Polar
-- URL publique de l'application
+- Public application URL
 
-Ne jamais commiter les valeurs secretes du fichier `.env`.
+Never commit secret values from `.env`.
 
 ## Notes
 
-- Les routes dashboard sont protegees : un utilisateur non connecte est redirige vers `/sign-in`.
-- La landing page reste publique et ne depend pas de la session utilisateur.
-- Le design actuel utilise l'identite visuelle rouge `ownTalkAI`.
+- Dashboard routes are protected. Signed-out users are redirected to `/sign-in`.
+- The landing page is public and does not depend on the user session.
+- The current visual identity uses the red `ownTalkAI` theme.
