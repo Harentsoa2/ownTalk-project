@@ -15,6 +15,7 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { LandingAuthActions } from "@/modules/home/ui/components/landing-auth-actions";
 
 const navItems = [
   { href: "#agents", label: "Agents" },
@@ -63,21 +64,11 @@ export const HomeView = () => {
               </a>
             ))}
           </nav>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-              <Link href="/sign-in">Sign in</Link>
-            </Button>
-            <Button asChild size="sm">
-              <Link href="/meetings">
-                Dashboard
-                <ArrowRightIcon />
-              </Link>
-            </Button>
-          </div>
+          <LandingAuthActions />
         </div>
       </header>
 
-      <section id="home" className="relative min-h-[88svh] overflow-hidden border-b border-red-100">
+      <section id="home" className="relative min-h-[88svh] scroll-mt-16 overflow-hidden border-b border-red-100">
         <div className="absolute inset-0 bg-[linear-gradient(115deg,#fff7f7_0%,#ffffff_38%,#ffe4e6_100%)]" />
         <div className="absolute inset-y-8 right-[-12rem] hidden w-[64rem] rounded-l-lg border border-red-100 bg-white/70 shadow-2xl shadow-red-950/10 lg:block">
           <div className="grid h-full grid-cols-[17rem_1fr]">
@@ -176,7 +167,7 @@ export const HomeView = () => {
         </div>
       </section>
 
-      <section id="agents" className="border-b border-red-100 bg-white py-20">
+      <section id="agents" className="scroll-mt-16 border-b border-red-100 bg-white py-20">
         <div className="mx-auto max-w-7xl px-4 md:px-8">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold uppercase text-primary">AI agents</p>
@@ -194,7 +185,7 @@ export const HomeView = () => {
         </div>
       </section>
 
-      <section id="sessions" className="border-b border-red-100 bg-[#fff7f7] py-20">
+      <section id="sessions" className="scroll-mt-16 border-b border-red-100 bg-[#fff7f7] py-20">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 md:grid-cols-[0.9fr_1.1fr] md:px-8">
           <div>
             <p className="text-sm font-semibold uppercase text-primary">Live workspace</p>
@@ -222,7 +213,7 @@ export const HomeView = () => {
         </div>
       </section>
 
-      <section id="insights" className="border-b border-red-100 bg-white py-20">
+      <section id="insights" className="scroll-mt-16 border-b border-red-100 bg-white py-20">
         <div className="mx-auto max-w-7xl px-4 md:px-8">
           <div className="grid gap-10 md:grid-cols-[1fr_1fr] md:items-center">
             <div className="rounded-lg border border-red-100 bg-[#211214] p-6 text-white shadow-2xl shadow-red-950/15">
@@ -250,7 +241,7 @@ export const HomeView = () => {
         </div>
       </section>
 
-      <section id="security" className="bg-[#1c080a] py-20 text-white">
+      <section id="security" className="scroll-mt-16 bg-[#1c080a] py-20 text-white">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 md:grid-cols-[1fr_0.9fr] md:items-center md:px-8">
           <div>
             <p className="text-sm font-semibold uppercase text-red-300">Access and trust</p>
@@ -285,6 +276,30 @@ export const HomeView = () => {
           </div>
         </div>
       </section>
+
+      <footer className="border-t border-red-100 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-10 md:flex-row md:items-center md:justify-between md:px-8">
+          <div className="max-w-sm">
+            <Link href="/" className="flex items-center gap-3">
+              <Image src="/logo.svg" alt="ownTalkAI logo" width={34} height={34} />
+              <span className="text-lg font-semibold tracking-normal">ownTalkAI</span>
+            </Link>
+            <p className="mt-3 text-sm leading-6 text-muted-foreground">
+              AI-powered live conversations with agents, summaries, and transcripts.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-muted-foreground">
+            {navItems.map((item) => (
+              <a key={item.href} href={item.href} className="transition hover:text-primary">
+                {item.label}
+              </a>
+            ))}
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Copyright 2026 ownTalkAI. All rights reserved.
+          </p>
+        </div>
+      </footer>
     </main>
   );
 };
